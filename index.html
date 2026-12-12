@@ -973,7 +973,15 @@ html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;}
 .lightbox-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,20,0.9);color:var(--white);font-size:1.7rem;line-height:1;display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s;}
 .lightbox-close:hover,.lightbox-close:focus-visible{border-color:var(--orange);color:var(--orange);}
 body.lightbox-open{overflow:hidden;}
-</style>
+
+/* ===== Détails de la demande sous le motif ===== */
+.req-details{margin-top:24px;max-width:380px;}
+.req-details label{display:block;font-family:var(--font-tech);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;color:var(--gray);margin-bottom:6px;}
+.req-details textarea{width:100%;min-height:110px;resize:vertical;background:var(--black);border:1px solid var(--line);border-radius:6px;color:var(--white);font:inherit;font-size:.95rem;padding:12px 14px;}
+.req-details textarea:focus-visible{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--orange);}
+.req-details .req-hint{display:flex;justify-content:space-between;gap:12px;margin-top:6px;color:var(--gray-dim);font-size:.8rem;}
+button.btn{border:0;cursor:pointer;}
+@media (max-width:760px){.req-details,</style>
 </head>
 <body>
 
@@ -1142,8 +1150,13 @@ body.lightbox-open{overflow:hidden;}
           <div class="eyebrow" id="preview-eyebrow">Aperçu finition</div>
           <div class="helmet-preview-name" id="preview-name">Chrome</div>
           <p class="helmet-preview-desc" id="preview-desc">Effet miroir intense rendu métallique haute brillance. Idéal pour un look futuriste et agressif sur piste.</p>
+          <div class="req-details">
+            <label for="req-text">Détaillez votre demande (facultatif)</label>
+            <textarea id="req-text" maxlength="500" placeholder="Ex : numéro 27 en blanc, drapeau sur le côté gauche, plutôt mat…"></textarea>
+            <div class="req-hint"><span id="req-img-hint"></span><span id="req-count">0 / 500</span></div>
+          </div>
           <div class="helmet-preview-cta">
-            <a href="#contact" class="btn btn-primary" id="choose-finish">Choisir cette finition</a>
+            <button type="button" class="btn btn-primary" id="choose-finish">Envoyer ma demande</button>
           </div>
         </div>
       </div>
@@ -1563,6 +1576,35 @@ filterBtns.forEach(btn => {
   lbClose.addEventListener('click', closeLB);
   lb.addEventListener('click', e => { if(e.target !== lbImg) closeLB(); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLB(); });
+})();
+/* ---------- Demande détaillée -> message Gmail pré-rempli ---------- */
+(function(){
+  const btn  = document.getElementById('choose-finish');
+  const txt  = document.getElementById('req-text');
+  const cnt  = document.getElementById('req-count');
+  const hint = document.getElementById('req-img-hint');
+  if(!btn || !txt) return;
+
+  const finish   = () => btn.dataset.finish || 'Non précisée';
+  const isCustom = () => finish().indexOf('Motif personnalisé') === 0;
+  function refresh(){
+    cnt.textContent = txt.value.length + ' / 500';
+    hint.textContent = (isCustom() && customFile) ? 'Pensez à joindre votre image dans l\u2019email.' : '';
+  }
+  txt.addEventListener('input', refresh);
+  setInterval(refresh, 700);
+  refresh();
+
+  btn.addEventListener('click', function(){
+    let body = 'Bonjour Racing Soul,\n';
+    if(txt.value.trim()) body += '\nModifications souhaitées :\n' + txt.value.trim() + '\n';
+    if(isCustom()) body += '\nMon image de motif : (si vous avez sélectionné une image, merci de la joindre avec le trombone)\n';
+    else if(btn.dataset.finish) body += '\nMa finition : ' + finish() + '\n';
+    body += '\nMerci !';
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&to=racingsoul81@gmail.com'
+      + '&su=' + encodeURIComponent('Demande de personnalisation : ' + finish())
+      + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+  });
 })();
 </script>
 
